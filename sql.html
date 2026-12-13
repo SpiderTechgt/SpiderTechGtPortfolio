@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SQL foundations · Anthony Laymond Jr.</title>
-  <meta name="description" content="Oracle SQL and PL/SQL coursework on an IT asset management database: joins, subqueries, constraints, triggers and denormalization.">
+  <meta name="description" content="Oracle SQL and PL/SQL coursework on IT asset management and accounts-payable databases: joins, subqueries, constraints, triggers, stored procedures, functions, views and denormalization.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
@@ -245,7 +245,7 @@
     .counts { border-collapse:collapse; margin:6px 0 16px; font-size:15px; }
     .counts td, .counts th { border-bottom:1px solid var(--line); padding:6px 14px 6px 0; text-align:left; }
     .counts td:last-child, .counts th:last-child { text-align:right; font-variant-numeric:tabular-nums; }
-    .skill-row { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:8px; }
+    .skill-row { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:8px; }
     .skill-row div { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; }
     .skill-row b { display:block; font-size:15px; } .skill-row span { color:var(--muted); font-size:14px; }
     @media (max-width: 900px) { .skill-row { grid-template-columns:1fr 1fr; } }
@@ -272,9 +272,9 @@
   <main id="top">
     <div class="wrap cs-hero">
       <a class="cs-back" href="index.html#design">&larr; Back to database design</a>
-      <h1>SQL foundations: an IT asset management database</h1>
-      <p class="lead" style="font-size:19px;color:var(--muted);max-width:760px;margin:0 0 20px">A semester of Oracle SQL and PL/SQL against an IT asset management database of employees, departments, hardware and software assets, and who each asset is assigned to. Coursework at the University of Houston, fall 2022.</p>
-      <ul class="cs-meta"><li>Oracle SQL</li><li>PL/SQL</li><li>Joins</li><li>Subqueries</li><li>Constraints</li><li>Triggers</li><li>Denormalization</li></ul>
+      <h1>SQL foundations: Oracle SQL and PL/SQL</h1>
+      <p class="lead" style="font-size:19px;color:var(--muted);max-width:760px;margin:0 0 20px">A semester of Oracle SQL and PL/SQL against two practice databases: IT asset management (employees, hardware and software, and who each asset is assigned to) and accounts payable (vendors, invoices and ledger accounts). Coursework at the University of Houston, fall 2022.</p>
+      <ul class="cs-meta"><li>Oracle SQL</li><li>PL/SQL</li><li>Joins</li><li>Subqueries</li><li>Constraints</li><li>Triggers</li><li>Stored procedures</li><li>Functions</li><li>Views</li><li>Denormalization</li></ul>
     </div>
 
     <section class="soft" style="padding-top:48px">
@@ -287,6 +287,7 @@
           <div><b>Constraints</b><span>Defaults, unique and check rules that keep bad data out</span></div>
           <div><b>Triggers</b><span>Auto-generated keys and a full insert/update/delete audit log</span></div>
           <div><b>Design</b><span>Normalized vs. denormalized tables for faster reporting</span></div>
+          <div><b>Procedures &amp; views</b><span>Reusable procedures, functions and secure views on finance data</span></div>
         </div>
       </div>
     </section>
@@ -404,7 +405,49 @@
       </div>
     </section>
 
-    <section class="soft contact">
+    <section class="soft">
+      <div class="wrap cs-block">
+        <div>
+          <h2>Procedures, functions &amp; views: an accounts-payable database</h2>
+          <p>A second practice database of vendors, invoices and general ledger accounts, closer to the finance data a business actually reports on.</p>
+          <p><b>Stored procedures.</b> <code>insert_invoice</code> adds a vendor invoice from a few parameters. <code>apply_add_credit</code> applies a credit to an invoice. Calling it twice stacks the credits: 200, then 333.34 more, for 533.34.</p>
+          <p><b>Functions.</b> A lookup function that finds a vendor's ID by name, regardless of capitalization:</p>
+          <pre class="code"><span class="k">create</span> <span class="k">or</span> <span class="k">replace</span> <span class="k">function</span> get_vendor_id (
+  ven_name_param <span class="k">varchar2</span> )
+<span class="k">return</span> <span class="k">number</span>
+<span class="k">as</span>
+  ven_id_var <span class="k">number</span> := <span class="k">null</span>;
+<span class="k">begin</span>
+  <span class="k">select</span> vendor_id <span class="k">into</span> ven_id_var <span class="k">from</span> ap_vendors
+  <span class="k">where</span> <span class="k">lower</span>(vendor_name) = <span class="k">lower</span>(ven_name_param);
+  <span class="k">return</span> ven_id_var;
+<span class="k">end</span>;
+
+<span class="k">select</span> get_vendor_id(<span class="s">&#x27;COSTCO&#x27;</span>) <span class="k">from</span> dual;  -- returns 30</pre>
+          <p><b>Views.</b> A view that exposes only vendor name and state, so users can query vendors without seeing the base table. A balance-due view uses <code>with check option</code>, so updates through it can't create rows the view itself would hide:</p>
+          <pre class="code"><span class="k">create</span> <span class="k">or</span> <span class="k">replace</span> <span class="k">view</span> balance_due_view <span class="k">as</span>
+<span class="k">select</span> vendor_name, invoice_number, invoice_total,
+       payment_total, credit_total,
+       invoice_total - payment_total - credit_total <span class="k">as</span> balance_due
+<span class="k">from</span> ap_vendors v <span class="k">join</span> ap_invoices i
+  <span class="k">on</span> v.vendor_id = i.vendor_id
+<span class="k">where</span> invoice_total - payment_total - credit_total &gt; 0
+<span class="k">with</span> <span class="k">check</span> <span class="k">option</span>;</pre>
+          <p><b>Reporting queries.</b> Unpaid invoices more than 30 days old, sorted by age, and general ledger accounts that have never been used on an invoice (a left join filtered to <code>null</code>).</p>
+        </div>
+        <div>
+          <figure class="shot"><a href="assets/sql/ap-insert-invoice.png" target="_blank" rel="noopener"><img src="assets/sql/ap-insert-invoice.png" alt="insert_invoice: a new Costco invoice, ready for payment" loading="lazy"></a><figcaption>insert_invoice: a new Costco invoice, ready for payment</figcaption></figure>
+          <figure class="shot"><a href="assets/sql/ap-credit-200.png" target="_blank" rel="noopener"><img src="assets/sql/ap-credit-200.png" alt="apply_add_credit: a 200 credit applied" loading="lazy"></a><figcaption>apply_add_credit: a 200 credit applied</figcaption></figure>
+          <figure class="shot"><a href="assets/sql/ap-credit-stacked.png" target="_blank" rel="noopener"><img src="assets/sql/ap-credit-stacked.png" alt="A second credit stacks on the first: 533.34" loading="lazy"></a><figcaption>A second credit stacks on the first: 533.34</figcaption></figure>
+          <figure class="shot"><a href="assets/sql/ap-function.png" target="_blank" rel="noopener"><img src="assets/sql/ap-function.png" alt="The vendor lookup function returning the Costco vendor ID" loading="lazy"></a><figcaption>The vendor lookup function returning the Costco vendor ID</figcaption></figure>
+          <figure class="shot"><a href="assets/sql/ap-security-view.png" target="_blank" rel="noopener"><img src="assets/sql/ap-security-view.png" alt="Querying vendors through the restricted view" loading="lazy"></a><figcaption>Querying vendors through the restricted view</figcaption></figure>
+          <figure class="shot"><a href="assets/sql/ap-aging.png" target="_blank" rel="noopener"><img src="assets/sql/ap-aging.png" alt="Invoice aging: unpaid invoices over 30 days old" loading="lazy"></a><figcaption>Invoice aging: unpaid invoices over 30 days old</figcaption></figure>
+          <figure class="shot"><a href="assets/sql/ap-unused-accounts.png" target="_blank" rel="noopener"><img src="assets/sql/ap-unused-accounts.png" alt="General ledger accounts never used on an invoice" loading="lazy"></a><figcaption>General ledger accounts never used on an invoice</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact">
       <div class="wrap">
         <h2>More of my work</h2>
         <p class="sub" style="margin-left:auto;margin-right:auto">Screenshots are from my own Oracle SQL Developer sessions. Another user's schema name and sample personal fields are blurred.</p>
