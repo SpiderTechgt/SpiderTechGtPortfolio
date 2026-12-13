@@ -1,6 +1,6 @@
-# Spider Tech · Antonio's portfolio
+# Spider Tech · Anthony's portfolio
 
-Personal portfolio site for Antonio, Business Intelligence Developer (Microsoft Fabric, Power BI, Power Platform), Houston, TX.
+Personal portfolio site for Anthony, Business Intelligence Developer (Microsoft Fabric, Power BI, Power Platform), Houston, TX.
 
 **Live site:** https://spidertechgt.github.io/SpiderTechGtPortfolio/
 
