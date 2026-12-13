@@ -93,6 +93,18 @@
     .project ul.points { padding-left: 18px; color: var(--muted); margin: 0; }
     .project ul.points li { margin-bottom: 6px; }
 
+    /* Database & systems design */
+    .design-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
+    .design-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; color: var(--text); transition: border-color .15s, transform .15s; }
+    .design-card:hover { text-decoration: none; border-color: #c3c9d3; transform: translateY(-2px); }
+    .design-thumb { height: 260px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .design-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .design-body { padding: 18px 22px 20px; }
+    .design-kind { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+    .design-body h3 { margin: 6px 0 6px; font-size: 18px; }
+    .design-body p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+    .design-open { font-size: 14px; font-weight: 600; color: var(--accent); }
+
     /* Certifications */
     .certs { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
     .cert { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff; }
@@ -169,7 +181,7 @@
       .hero-grid { grid-template-columns: 1fr; }
       .hero-logo { display: none; }
       section { padding: 56px 0; }
-      .project, .about, .life { grid-template-columns: 1fr; }
+      .project, .about, .life, .design-grid { grid-template-columns: 1fr; }
       .life img { max-width: 320px; }
     }
 
@@ -189,6 +201,7 @@
         <ul>
           <li><a href="#work">What I build</a></li>
           <li><a href="#projects">Projects</a></li>
+          <li><a href="#design">Database design</a></li>
           <li><a href="#certifications">Certifications</a></li>
           <li><a href="#about">About</a></li>
           <li><a href="#life">Outside work</a></li>
@@ -270,7 +283,53 @@
       </div>
     </section>
 
-    <section class="soft" id="certifications">
+
+    <section class="soft" id="design">
+      <div class="wrap">
+        <h2>Database &amp; systems design</h2>
+        <p class="sub">Where it started: entity-relationship and data flow modeling from my Computer Information Systems coursework at the University of Houston. The same thinking goes into every semantic model I build today.</p>
+        <div class="design-grid">
+          <a class="design-card" href="assets/coursework/ERDInno.png" target="_blank" rel="noopener">
+            <div class="design-thumb"><img src="assets/coursework/ERDInno_thumb.png" alt="Computer repair shop database diagram" loading="lazy"></div>
+            <div class="design-body">
+              <span class="design-kind">ERD</span>
+              <h3>Computer repair shop database</h3>
+              <p>A 15-entity model covering customers, equipment intake, symptoms, invoices, waivers and employee scheduling, with one-to-many and optional relationships throughout.</p>
+              <span class="design-open">View full diagram &rarr;</span>
+            </div>
+          </a>
+          <a class="design-card" href="assets/coursework/Chonch_Cafe_ERD.png" target="_blank" rel="noopener">
+            <div class="design-thumb"><img src="assets/coursework/Chonch_Cafe_ERD_thumb.png" alt="Chonch Cafe ordering database diagram" loading="lazy"></div>
+            <div class="design-body">
+              <span class="design-kind">ERD</span>
+              <h3>Chonch Cafe ordering database</h3>
+              <p>A compact model for an empanada shop: customers, products, invoices and order details, with primary keys and column data types defined.</p>
+              <span class="design-open">View full diagram &rarr;</span>
+            </div>
+          </a>
+          <a class="design-card" href="assets/coursework/Required_DFD.png" target="_blank" rel="noopener">
+            <div class="design-thumb"><img src="assets/coursework/Required_DFD_thumb.png" alt="Booking system: context level diagram" loading="lazy"></div>
+            <div class="design-body">
+              <span class="design-kind">Data flow diagram</span>
+              <h3>Booking system: context level</h3>
+              <p>How clients, employees and the owner interact with the login, booking and invoice processes and the three data stores behind them.</p>
+              <span class="design-open">View full diagram &rarr;</span>
+            </div>
+          </a>
+          <a class="design-card" href="assets/coursework/Level_1_DFD.png" target="_blank" rel="noopener">
+            <div class="design-thumb"><img src="assets/coursework/Level_1_DFD_thumb.png" alt="Booking system: level 1 diagram" loading="lazy"></div>
+            <div class="design-body">
+              <span class="design-kind">Data flow diagram</span>
+              <h3>Booking system: level 1</h3>
+              <p>The same system broken into its detailed steps, from login and appointment dispatch to scheduling, cost lookup and invoice totals.</p>
+              <span class="design-open">View full diagram &rarr;</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="certifications">
       <div class="wrap">
         <h2>Certifications</h2>
         <p class="sub">Microsoft data, platform and AI credentials, plus IT service management.</p>
@@ -284,7 +343,7 @@
       </div>
     </section>
 
-    <section id="about">
+    <section class="soft" id="about">
       <div class="wrap about">
         <div>
           <h2>About</h2>
@@ -302,7 +361,7 @@
     </section>
 
 
-    <section class="soft" id="life">
+    <section id="life">
       <div class="wrap life">
         <img src="assets/guitars.jpg" alt="The Twins: two Epiphone SG electric guitars on stands, one black and one cherry red" loading="lazy">
         <div>
@@ -312,7 +371,7 @@
       </div>
     </section>
 
-    <section class="contact" id="contact">
+    <section class="soft contact" id="contact">
       <div class="wrap">
         <h2>Let's connect</h2>
         <p class="sub" style="margin-left:auto;margin-right:auto">The best way to reach me is on LinkedIn.</p>
