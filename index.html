@@ -108,6 +108,9 @@
     .project-alt { margin-top: 72px; grid-template-columns: 1fr 1.1fr; }
     .project-alt img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); background: #fff; }
 
+    .project-gap { margin-top: 72px; }
+    .proj-img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); background: #fff; }
+
     /* Certifications */
     .certs { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
     .cert { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff; }
@@ -184,7 +187,7 @@
       .hero-grid { grid-template-columns: 1fr; }
       .hero-logo { display: none; }
       section { padding: 56px 0; }
-      .project, .about, .life, .design-grid, .project-alt { grid-template-columns: 1fr; }
+      .project, .about, .life, .design-grid, .project-alt, .project-gap { grid-template-columns: 1fr; }
       .life img { max-width: 320px; }
     }
 
@@ -286,9 +289,27 @@
       </div>
 
       <div class="wrap project project-alt">
-        <a href="gogreen.html">
-          <img src="assets/gogreen/architecture_thumb.png" alt="GoGreen multi-region AWS architecture diagram" loading="lazy">
+        <a href="chonchcafe.html">
+          <img src="assets/chonch/website.png" alt="Chonch Cafe website home page" loading="lazy">
         </a>
+        <div>
+          <h2>Chonch Cafe online ordering</h2>
+          <p class="sub" style="margin-bottom:0">A real-client project: replacing a bakery's Instagram-and-Excel ordering with a web app for orders, payments and invoices.</p>
+          <ul class="tags">
+            <li>Project management</li><li>Business analysis</li><li>React</li><li>MySQL</li><li>AWS</li><li>Stripe</li>
+          </ul>
+          <ul class="points">
+            <li>Led a 7-person team as project manager and business analyst</li>
+            <li>Gathered requirements directly from the business owner</li>
+            <li>Deployed on AWS EC2 and RDS, with Stripe handling card payments</li>
+          </ul>
+          <div class="actions" style="margin-top:24px">
+            <a class="btn primary" href="chonchcafe.html">Read the case study</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap project project-gap">
         <div>
           <h2>GoGreen cloud architecture</h2>
           <p class="sub" style="margin-bottom:0">A multi-region AWS design that moves an on-premises company to the cloud across Europe, South America and the US.</p>
@@ -304,6 +325,9 @@
             <a class="btn primary" href="gogreen.html">Read the case study</a>
           </div>
         </div>
+        <a href="gogreen.html">
+          <img class="proj-img" src="assets/gogreen/architecture_thumb.png" alt="GoGreen multi-region AWS architecture diagram" loading="lazy">
+        </a>
       </div>
     </section>
 
@@ -327,7 +351,7 @@
             <div class="design-body">
               <span class="design-kind">ERD</span>
               <h3>Chonch Cafe ordering database</h3>
-              <p>A compact model for an empanada shop: customers, products, invoices and order details, with primary keys and column data types defined.</p>
+              <p>The database behind the Chonch Cafe ordering app: customers, products, invoices and order details, with primary keys and column data types defined.</p>
               <span class="design-open">View full diagram &rarr;</span>
             </div>
           </a>

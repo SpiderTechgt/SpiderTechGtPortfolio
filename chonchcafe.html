@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chonch Cafe online ordering · Anthony</title>
+  <meta name="description" content="Case study: a 7-person team project that replaced a small bakery's manual Instagram-and-Excel ordering with a React, Express, MySQL and Stripe web app on AWS. Anthony led as project manager and business analyst.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap" rel="stylesheet">
+  <link rel="icon" href="assets/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f6f7f9;
+      --text: #15171a;
+      --muted: #5d6470;
+      --line: #e5e7eb;
+      --accent: #1f4fd1;
+      --accent-soft: #eaf0ff;
+      --radius: 14px;
+      --max: 1040px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Inter, system-ui, -apple-system, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header.nav {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: saturate(180%) blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 650; }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 40px; height: 40px; }
+    .nav ul { list-style: none; display: flex; gap: 24px; margin: 0; padding: 0; font-size: 15px; }
+    .nav ul a { color: var(--muted); }
+    .nav ul a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero { padding: 96px 0 72px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 300px; gap: 40px; align-items: center; }
+    .hero-logo { width: 300px; height: 300px; }
+    .eyebrow { color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 14px; }
+    .hero h1 { max-width: 680px; font-size: clamp(36px, 5.5vw, 56px); line-height: 1.1; margin: 0 0 18px; letter-spacing: -0.02em; }
+    .hero p.lead { font-size: clamp(18px, 2.2vw, 21px); color: var(--muted); max-width: 680px; margin: 0 0 32px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 15px;
+      border: 1px solid var(--line); color: var(--text); background: #fff;
+    }
+    .btn:hover { text-decoration: none; border-color: #cfd4dc; }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.primary:hover { background: #1a43b3; }
+    .btn svg { width: 18px; height: 18px; }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    section.soft { background: var(--bg-soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    h2 { font-size: 30px; letter-spacing: -0.01em; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 36px; max-width: 640px; }
+
+    .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+    .card .icon {
+      width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; margin-bottom: 14px;
+    }
+    .card .icon svg { width: 22px; height: 22px; }
+    .card h3 { font-size: 17px; margin: 0 0 6px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* Project */
+    .project { display: grid; grid-template-columns: 1.1fr 1fr; gap: 36px; align-items: center; }
+    .project img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); background: #fff; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 24px; padding: 0; list-style: none; }
+    .tags li { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .project ul.points { padding-left: 18px; color: var(--muted); margin: 0; }
+    .project ul.points li { margin-bottom: 6px; }
+
+    /* Database & systems design */
+    .design-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
+    .design-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; color: var(--text); transition: border-color .15s, transform .15s; }
+    .design-card:hover { text-decoration: none; border-color: #c3c9d3; transform: translateY(-2px); }
+    .design-thumb { height: 260px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .design-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .design-body { padding: 18px 22px 20px; }
+    .design-kind { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+    .design-body h3 { margin: 6px 0 6px; font-size: 18px; }
+    .design-body p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+    .design-open { font-size: 14px; font-weight: 600; color: var(--accent); }
+
+    /* Certifications */
+    .certs { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+    .cert { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff; }
+    .cert .code { font-weight: 700; font-size: 18px; }
+    .cert .name { color: var(--muted); font-size: 14px; }
+
+    .cert-fabric {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(100deg, #c4e5df 0%, #a6efcf 100%);
+      border-color: #8fd9c0;
+    }
+    .cert-fabric .name { color: #22524a; }
+    .cert-logo { width: 56px; height: 56px; padding: 6px; flex: none; object-fit: contain; margin: -6px 0; }
+
+    .cert-itil {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(100deg, #f1ebff 0%, #e2d5fb 100%);
+      border-color: #c9b4f3;
+    }
+    .cert-itil .name { color: #4d3a80; }
+    .cert-logo.badge { padding: 0; }
+
+    .cert-pp {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(100deg, #e4f4ee 0%, #c9ead9 100%);
+      border-color: #9fd3b8;
+    }
+    .cert-pp .name { color: #1f5740; }
+
+    .cert-ab {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(100deg, #fff0ea 0%, #fddbe3 100%);
+      border-color: #f6b9c4;
+    }
+    .cert-ab .name { color: #7a2a3c; }
+
+    /* About */
+    .about { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    .about p { margin: 0 0 14px; }
+    .facts { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+    .facts li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+    .facts span:first-child { color: var(--muted); }
+    .facts span:last-child { text-align: right; font-weight: 550; }
+
+    /* Outside of work */
+    .life { display: grid; grid-template-columns: 300px 1fr; gap: 48px; align-items: center; }
+    .life img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); }
+    .life p { color: var(--muted); max-width: 560px; margin: 0 0 14px; }
+
+    /* Contact */
+    .contact { text-align: center; }
+    .contact .actions { justify-content: center; }
+
+    footer { padding: 28px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+
+    /* Crawling spiders */
+    #spiders { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
+    #spiders img { position: absolute; left: 0; top: 0; width: 34px; height: 34px; will-change: transform; }
+    #spider-toggle {
+      position: fixed; right: 18px; bottom: 18px; z-index: 30;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 12px; border-radius: 999px; font: 600 13px/1 inherit; font-family: inherit;
+      color: var(--muted); background: rgba(255,255,255,0.92); border: 1px solid var(--line); cursor: pointer;
+    }
+    #spider-toggle:hover { color: var(--text); border-color: #cfd4dc; }
+    #spider-toggle img { width: 18px; height: 18px; }
+    @media (prefers-reduced-motion: reduce) { #spiders, #spider-toggle { display: none; } }
+
+    @media (max-width: 760px) {
+      .nav ul { display: none; }
+      .hero { padding: 64px 0 48px; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-logo { display: none; }
+      section { padding: 56px 0; }
+      .project, .about, .life, .design-grid { grid-template-columns: 1fr; }
+      .life img { max-width: 320px; }
+    }
+
+    /* Gothic headings */
+    h1, h2, .brand { font-family: "Pirata One", serif; font-weight: 400; letter-spacing: 0.01em; }
+    .hero h1 { font-size: clamp(46px, 6.6vw, 76px); line-height: 1.02; }
+    h2 { font-size: 44px; }
+    .brand { font-size: 28px; }
+
+    /* Case study page */
+    .cs-hero { padding: 72px 0 40px; }
+    .cs-back { font-size: 14px; font-weight: 600; }
+    .cs-hero h1 { font-size: clamp(40px, 5.6vw, 64px); line-height: 1.05; margin: 14px 0 16px; }
+    .cs-meta { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 8px; }
+    .cs-meta li { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .cs-figure { margin: 0; }
+    .cs-figure a { display: block; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; padding: 16px; }
+    .cs-figure img { width: 100%; display: block; }
+    .cs-figure figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+    .cs-block { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .cs-block p, .cs-block li { color: var(--muted); }
+    .cs-block ul { padding-left: 18px; margin: 0 0 14px; }
+    .cs-services { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 8px; }
+    .cs-services div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+    .cs-services b { display: block; font-size: 15px; }
+    .cs-services span { font-size: 14px; color: var(--muted); }
+    @media (max-width: 760px) { .cs-block { grid-template-columns: 1fr; } }
+    .cs-role { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 8px; }
+    .cs-role div { background: var(--accent-soft); border-radius: 12px; padding: 16px 18px; }
+    .cs-role b { display: block; color: var(--accent); font-size: 16px; margin-bottom: 4px; }
+    .cs-role span { font-size: 14px; color: var(--text); }
+    .cs-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .cs-stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 8px 0 0; }
+    .cs-stat div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+    .cs-stat b { display: block; font-size: 26px; letter-spacing: -0.01em; }
+    .cs-stat span { font-size: 14px; color: var(--muted); }
+    @media (max-width: 760px) { .cs-pair { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="index.html#top"><img src="assets/logo.png" alt="Spider Tech logo"> Anthony</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="index.html#work">What I build</a></li>
+          <li><a href="index.html#projects">Projects</a></li>
+          <li><a href="index.html#design">Database design</a></li>
+          <li><a href="index.html#certifications">Certifications</a></li>
+          <li><a href="index.html#about">About</a></li>
+          <li><a href="index.html#life">Outside work</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap cs-hero">
+      <a class="cs-back" href="index.html#projects">&larr; Back to projects</a>
+      <h1>Chonch Cafe: online ordering for a real small business</h1>
+      <p style="font-size:19px;color:var(--muted);max-width:780px;margin:0 0 20px">Chonch Cafe is an independently owned bakery known for handmade artisan empanadas. Every order came in through Instagram, texts or phone calls and was tracked by hand in Excel. Our seven-person consulting team, Spider Tech Consulting, designed and built a web app that gave the business one place to take orders, collect payment and send invoices. Built for CIS 4375 at the University of Houston, January to April 2023.</p>
+      <ul class="cs-meta"><li>Real client</li><li>Project management</li><li>Business analysis</li><li>React</li><li>Express / Node.js</li><li>MySQL on AWS RDS</li><li>AWS EC2</li><li>Stripe</li></ul>
+    </div>
+
+    <section class="soft" style="padding-top:48px">
+      <div class="wrap">
+        <h2>My role</h2>
+        <p class="sub">I led the project as project manager and business analyst, and contributed as a developer.</p>
+        <div class="cs-role">
+          <div><b>Project manager</b><span>Led the planning phase and held weekly leadership meetings with the assistant PM on status, logs and the timeline. Leadership was split by phase: I led planning, the assistant PM led development, and the whole team closed out together.</span></div>
+          <div><b>Business analyst</b><span>Worked with the business owner to map the current process, define requirements and set the project scope.</span></div>
+          <div><b>Developer</b><span>Part of the development team that built and tested the web app.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>The problem</h2>
+        <p class="sub">Every task was manual and ran through the owner: taking orders, writing invoices and tracking each order. Customers reached the business through several channels with no main way to order, and pickups were arranged by Instagram post, text or call.</p>
+        <figure class="cs-figure"><a href="assets/chonch/workflow-before.png" target="_blank" rel="noopener"><img src="assets/chonch/workflow-before.png" alt="Swim-lane flowchart of the original process: orders by Instagram or phone, entered by hand into Excel" loading="lazy"></a><figcaption>Before: the original order process, mapped as a swim-lane flowchart.</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="soft">
+      <div class="wrap">
+        <h2>Requirements</h2>
+        <p class="sub">We turned interviews with the owner into a requirements document of about 30 functional and 14 non-functional requirements.</p>
+        <div class="cs-block">
+          <div>
+            <h3 style="margin-top:0">Functional highlights</h3>
+            <ul>
+              <li>Customer sign-up, email verification, login and guest checkout</li>
+              <li>A product page with descriptions, prices and quantities in fives</li>
+              <li>Special-request comments on each order</li>
+              <li>An invoice sent to both the customer and the business on submit</li>
+              <li>A home page with the owner's story and values</li>
+            </ul>
+            <h3>Non-functional highlights</h3>
+            <ul>
+              <li>Password rules: 8+ characters with a capital letter and a number</li>
+              <li>Works the same on desktop and mobile browsers</li>
+              <li>Database constraints and triggers to protect data integrity</li>
+              <li>Changes visible in the app and the database within seconds</li>
+            </ul>
+          </div>
+          <figure class="cs-figure"><a href="assets/chonch/context-diagram.png" target="_blank" rel="noopener"><img src="assets/chonch/context-diagram.png" alt="Context diagram: customer, web application and business owner and what each can do" loading="lazy" style="max-height:560px;object-fit:contain"></a><figcaption>Context diagram: what customers and the owner each need from the app.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>The solution</h2>
+        <p class="sub">A secure web app where customers register, choose empanadas, pay with a card and get an invoice automatically. The database stores only account information; Stripe handles all card data.</p>
+        <div class="cs-pair">
+          <figure class="cs-figure"><a href="assets/chonch/website.png" target="_blank" rel="noopener"><img src="assets/chonch/website.png" alt="The Chonch Cafe website home page" loading="lazy"></a><figcaption>The finished site.</figcaption></figure>
+          <figure class="cs-figure"><a href="assets/chonch/workflow-after.png" target="_blank" rel="noopener"><img src="assets/chonch/workflow-after.png" alt="Swim-lane flowchart of the new process with online ordering, payment and automatic invoicing" loading="lazy"></a><figcaption>After: orders, payment and invoicing are automated.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="soft">
+      <div class="wrap">
+        <h2>Architecture</h2>
+        <p class="sub">React front end and Express/Node.js back end on an AWS EC2 instance in a public subnet, MySQL on Amazon RDS in a private subnet, and Stripe for payments and sales reports.</p>
+        <figure class="cs-figure"><a href="assets/chonch/aws-deployment.png" target="_blank" rel="noopener"><img src="assets/chonch/aws-deployment.png" alt="AWS deployment: VPC with an EC2 instance running React, Express and Stripe in a public subnet, and Amazon RDS MySQL in a private subnet" loading="lazy"></a><figcaption>Production deployment on AWS.</figcaption></figure>
+        <div style="height:24px"></div>
+        <figure class="cs-figure"><a href="assets/chonch/pre-deployment.png" target="_blank" rel="noopener"><img src="assets/chonch/pre-deployment.png" alt="Development environment: GitHub, VS Code, React, Node.js and Express running locally against an Amazon RDS MySQL database" loading="lazy"></a><figcaption>Development setup before deployment.</figcaption></figure>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>Managing the project</h2>
+        <p class="sub">A 12-week plan from kickoff to delivery, with a communication plan, a risk register and a cost-benefit analysis for the client.</p>
+        <figure class="cs-figure"><a href="assets/chonch/project-timeline.png" target="_blank" rel="noopener"><img src="assets/chonch/project-timeline.png" alt="MS Project Gantt chart covering January 17 to April 11, 2023" loading="lazy"></a><figcaption>The MS Project schedule, January 17 to April 11, 2023.</figcaption></figure>
+        <div class="cs-services" style="margin-top:24px">
+          <div><b>Communication plan</b><span>Weekly team and leadership meetings on Teams, Discord for day-to-day updates, and sponsor meetings up to three times a week</span></div>
+          <div><b>Operational risk</b><span>Duplicate orders caught by form validation; cancellations routed to the owner's refund process</span></div>
+          <div><b>Technology risk</b><span>Cloud credits could run out, so we kept a backup ready to restore under another account</span></div>
+          <div><b>Security risk</b><span>Guarding against SQL injection and cross-site scripting; no card details stored in our database</span></div>
+        </div>
+        <div class="cs-stat" style="margin-top:12px">
+          <div><b>$43,500</b><span>Estimated cost if built by a professional team</span></div>
+          <div><b>$0</b><span>Consulting cost to the client</span></div>
+          <div><b>7</b><span>Team members</span></div>
+          <div><b>12 weeks</b><span>From kickoff to delivery</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="soft">
+      <div class="wrap cs-block">
+        <div>
+          <h2>Testing and results</h2>
+          <p>We ran functional, security, user acceptance, performance and regression tests, with both pass and fail cases for each: for example, confirming that users can't log in with a wrong password or check out with missing details.</p>
+          <p>The receipt shown here came from a test order through Stripe: three flavors of empanadas, paid by card, with the invoice emailed automatically.</p>
+          <p>Stripe also gave the owner sales reporting out of the box, so he could see order volume over time instead of adding it up in a spreadsheet.</p>
+          <h3>What I took away</h3>
+          <ul>
+            <li>Good requirements gathering up front decides whether the system meets real needs.</li>
+            <li>Payment security is what earns customer trust, so we left card data to Stripe.</li>
+            <li>Moving from development to production takes careful planning.</li>
+            <li>Documentation and user training matter as much as the code.</li>
+          </ul>
+          <p>See the <a href="index.html#design">Chonch Cafe database design</a> in my database work.</p>
+        </div>
+        <figure class="cs-figure"><a href="assets/chonch/receipt.png" target="_blank" rel="noopener"><img src="assets/chonch/receipt.png" alt="Stripe receipt from a test order: three flavors of empanadas totaling $75" loading="lazy" style="max-height:620px;object-fit:contain"></a><figcaption>A test order receipt generated by Stripe.</figcaption></figure>
+      </div>
+    </section>
+
+
+    <section>
+      <div class="wrap">
+        <h2>Sales reporting</h2>
+        <p class="sub">Stripe's dashboard became the owner's sales report: gross and net volume over the testing period, with no manual tracking.</p>
+        <div class="cs-pair">
+          <figure class="cs-figure"><a href="assets/chonch/stripe-gross-volume.png" target="_blank" rel="noopener"><img src="assets/chonch/stripe-gross-volume.png" alt="Stripe gross volume chart: $843.75 for the period" loading="lazy"></a><figcaption>Gross volume: $843.75 for the period.</figcaption></figure>
+          <figure class="cs-figure"><a href="assets/chonch/stripe-net-volume.png" target="_blank" rel="noopener"><img src="assets/chonch/stripe-net-volume.png" alt="Stripe net volume from sales chart: $817.18 for the period" loading="lazy"></a><figcaption>Net volume from sales: $817.18 for the period.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="soft contact">
+      <div class="wrap">
+        <h2>More of my work</h2>
+        <p class="sub" style="margin-left:auto;margin-right:auto">See my data pipeline project, cloud architecture and certifications.</p>
+        <div class="actions"><a class="btn primary" href="index.html#projects">Back to projects</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© <span id="year">2026</span> Anthony · Spider Tech</span>
+      <span>Built with plain HTML &amp; CSS · Hosted on GitHub Pages</span>
+    </div>
+  </footer>
+
+
+  <div id="spiders" aria-hidden="true"></div>
+  <button id="spider-toggle" type="button" aria-pressed="true"><img src="assets/logo.png" alt=""> <span>Spiders on</span></button>
+
+  <script>
+  (() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const layer = document.getElementById("spiders");
+    const toggle = document.getElementById("spider-toggle");
+    const COUNT = 3, SIZE = 34, SPEED = 55, FLEE_RADIUS = 140;
+    let mouse = { x: -9999, y: -9999 };
+    addEventListener("pointermove", e => { mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const W = () => innerWidth, H = () => innerHeight;
+
+    function newTarget(s) {
+      s.tx = rand(SIZE, W() - SIZE);
+      s.ty = rand(SIZE, H() - SIZE);
+    }
+
+    const spiders = Array.from({ length: COUNT }, (_, i) => {
+      const el = document.createElement("img");
+      el.src = "assets/logo.png";
+      el.alt = "";
+      layer.appendChild(el);
+      // Start just off a random screen edge so they crawl in.
+      const edge = i % 4;
+      const s = {
+        el,
+        x: edge === 1 ? W() + SIZE : edge === 3 ? -SIZE : rand(0, W()),
+        y: edge === 0 ? -SIZE : edge === 2 ? H() + SIZE : rand(0, H()),
+        angle: 0, pause: rand(0.5, 2.5), gait: rand(0, 6), tx: 0, ty: 0,
+      };
+      newTarget(s);
+      return s;
+    });
+
+    let last = performance.now(), running = true;
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      for (const s of spiders) {
+        const mdx = s.x - mouse.x, mdy = s.y - mouse.y;
+        const mdist = Math.hypot(mdx, mdy);
+        let speed = SPEED;
+        if (mdist < FLEE_RADIUS) {
+          // Scurry away from the cursor.
+          s.tx = s.x + (mdx / (mdist || 1)) * 220;
+          s.ty = s.y + (mdy / (mdist || 1)) * 220;
+          s.pause = 0;
+          speed = SPEED * 3.2;
+        } else if (s.pause > 0) {
+          s.pause -= dt;
+          s.el.style.transform = `translate(${s.x - SIZE / 2}px, ${s.y - SIZE / 2}px) rotate(${s.angle}rad)`;
+          continue;
+        }
+        const dx = s.tx - s.x, dy = s.ty - s.y, dist = Math.hypot(dx, dy);
+        if (dist < 6) {
+          newTarget(s);
+          if (Math.random() < 0.55) s.pause = rand(0.6, 3);
+          continue;
+        }
+        // Turn gradually toward the target; the logo's head points up, hence +90°.
+        const want = Math.atan2(dy, dx) + Math.PI / 2;
+        let diff = ((want - s.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        s.angle += diff * Math.min(1, dt * 6);
+        const heading = s.angle - Math.PI / 2;
+        s.x += Math.cos(heading) * speed * dt;
+        s.y += Math.sin(heading) * speed * dt;
+        s.x = Math.max(-SIZE, Math.min(W() + SIZE, s.x));
+        s.y = Math.max(-SIZE, Math.min(H() + SIZE, s.y));
+        if (s.x <= -SIZE || s.x >= W() + SIZE || s.y <= -SIZE || s.y >= H() + SIZE) newTarget(s);
+        // A small side-to-side wobble reads as walking.
+        s.gait += dt * speed * 0.35;
+        const wobble = Math.sin(s.gait) * 0.12;
+        s.el.style.transform = `translate(${s.x - SIZE / 2}px, ${s.y - SIZE / 2}px) rotate(${s.angle + wobble}rad)`;
+      }
+      if (running) requestAnimationFrame(frame);
+    }
+
+    function setRunning(on) {
+      running = on;
+      layer.style.display = on ? "" : "none";
+      toggle.setAttribute("aria-pressed", String(on));
+      toggle.querySelector("span").textContent = on ? "Spiders on" : "Spiders off";
+      try { localStorage.setItem("spiders", on ? "on" : "off"); } catch (e) {}
+      if (on) { last = performance.now(); requestAnimationFrame(frame); }
+    }
+    toggle.addEventListener("click", () => setRunning(!running));
+    let saved = "on";
+    try { saved = localStorage.getItem("spiders") || "on"; } catch (e) {}
+    setRunning(saved !== "off");
+  })();
+  </script>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
