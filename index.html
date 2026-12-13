@@ -105,6 +105,9 @@
     .design-body p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
     .design-open { font-size: 14px; font-weight: 600; color: var(--accent); }
 
+    .project-alt { margin-top: 72px; grid-template-columns: 1fr 1.1fr; }
+    .project-alt img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); background: #fff; }
+
     /* Certifications */
     .certs { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
     .cert { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff; }
@@ -181,7 +184,7 @@
       .hero-grid { grid-template-columns: 1fr; }
       .hero-logo { display: none; }
       section { padding: 56px 0; }
-      .project, .about, .life, .design-grid { grid-template-columns: 1fr; }
+      .project, .about, .life, .design-grid, .project-alt { grid-template-columns: 1fr; }
       .life img { max-width: 320px; }
     }
 
@@ -280,6 +283,27 @@
         <a href="https://github.com/SpiderTechgt/AnalyticsPort" target="_blank" rel="noopener">
           <img src="assets/analyticsport-trend.png" alt="Line chart from AnalyticsPort showing developer database usage from 2023 to 2026, with PostgreSQL rising to 57.9%" loading="lazy">
         </a>
+      </div>
+
+      <div class="wrap project project-alt">
+        <a href="gogreen.html">
+          <img src="assets/gogreen/architecture_thumb.png" alt="GoGreen multi-region AWS architecture diagram" loading="lazy">
+        </a>
+        <div>
+          <h2>GoGreen cloud architecture</h2>
+          <p class="sub" style="margin-bottom:0">A multi-region AWS design that moves an on-premises company to the cloud across Europe, South America and the US.</p>
+          <ul class="tags">
+            <li>AWS</li><li>Route 53</li><li>CloudFront</li><li>VPC</li><li>Auto Scaling</li><li>RDS</li>
+          </ul>
+          <ul class="points">
+            <li>Primary region in London, standby in São Paulo, read replica in US West</li>
+            <li>Load-balanced, auto-scaling web and app tiers in every region</li>
+            <li>Public and private subnets with security groups and NAT</li>
+          </ul>
+          <div class="actions" style="margin-top:24px">
+            <a class="btn primary" href="gogreen.html">Read the case study</a>
+          </div>
+        </div>
       </div>
     </section>
 
