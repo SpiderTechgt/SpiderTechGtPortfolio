@@ -102,7 +102,29 @@
       border-color: #8fd9c0;
     }
     .cert-fabric .name { color: #22524a; }
-    .cert-logo { width: 44px; height: 44px; flex: none; }
+    .cert-logo { width: 56px; height: 56px; padding: 6px; flex: none; object-fit: contain; margin: -6px 0; }
+
+    .cert-itil {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(100deg, #f1ebff 0%, #e2d5fb 100%);
+      border-color: #c9b4f3;
+    }
+    .cert-itil .name { color: #4d3a80; }
+    .cert-logo.badge { padding: 0; }
+
+    .cert-pp {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(100deg, #e4f4ee 0%, #c9ead9 100%);
+      border-color: #9fd3b8;
+    }
+    .cert-pp .name { color: #1f5740; }
+
+    .cert-ab {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(100deg, #fff0ea 0%, #fddbe3 100%);
+      border-color: #f6b9c4;
+    }
+    .cert-ab .name { color: #7a2a3c; }
 
     /* About */
     .about { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
@@ -235,13 +257,13 @@
     <section class="soft" id="certifications">
       <div class="wrap">
         <h2>Certifications</h2>
-        <p class="sub">Microsoft data, platform and AI credentials.</p>
+        <p class="sub">Microsoft data, platform and AI credentials, plus IT service management.</p>
         <div class="certs">
           <div class="cert cert-fabric"><img class="cert-logo" src="assets/fabric.png" alt="Microsoft Fabric logo"><div><div class="code">DP-600</div><div class="name">Fabric Analytics Engineer Associate</div></div></div>
-          <div class="cert"><div class="code">PL-900</div><div class="name">Power Platform Fundamentals</div></div>
-          <div class="cert"><div class="code">AB-730</div><div class="name">AI Business Professional</div></div>
-          <div class="cert"><div class="code">AB-731</div><div class="name">AI Transformation Leader</div></div>
-          <div class="cert"><div class="code">ITIL 4</div><div class="name">ITIL v4 Foundation</div></div>
+          <div class="cert cert-pp"><img class="cert-logo" src="assets/powerplatform.png" alt="Microsoft Power Platform logo"><div><div class="code">PL-900</div><div class="name">Power Platform Fundamentals</div></div></div>
+          <div class="cert cert-ab"><img class="cert-logo badge" src="assets/ab730.png" alt="Microsoft Certified AI Business Professional badge"><div><div class="code">AB-730</div><div class="name">AI Business Professional</div></div></div>
+          <div class="cert cert-ab"><img class="cert-logo badge" src="assets/ab731.png" alt="Microsoft Certified AI Transformation Leader badge"><div><div class="code">AB-731</div><div class="name">AI Transformation Leader</div></div></div>
+          <div class="cert cert-itil"><img class="cert-logo badge" src="assets/itil.png" alt="PeopleCert ITIL 4 Foundation badge"><div><div class="code">ITIL 4</div><div class="name">ITIL v4 Foundation</div></div></div>
         </div>
       </div>
     </section>
