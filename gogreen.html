@@ -225,6 +225,17 @@
     .btn.primary { box-shadow: 0 6px 16px rgba(31,79,209,0.25); }
     header.nav { background: rgba(255,255,255,0.72); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); }
     @media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } }
+    .labs-list { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:8px 0 36px; }
+    .labs-list div { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; }
+    .labs-list b { display:block; font-size:15px; margin-bottom:4px; }
+    .labs-list span { color:var(--muted); font-size:14.5px; }
+    .lab-gallery { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .lab-gallery figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+    .lab-gallery img { display:block; width:100%; height:220px; object-fit:cover; object-position:top left; border-bottom:1px solid var(--line); }
+    .lab-gallery figcaption { padding:12px 14px; font-size:14px; color:var(--muted); }
+    .lab-gallery figcaption b { color:var(--ink, #111); display:block; font-size:14.5px; }
+    @media (max-width: 900px) { .labs-list, .lab-gallery { grid-template-columns:1fr 1fr; } }
+    @media (max-width: 560px) { .labs-list, .lab-gallery { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
@@ -326,7 +337,31 @@
       </div>
     </section>
 
-    <section class="soft contact">
+    <section class="soft" id="labs">
+      <div class="wrap">
+        <h2>Built on hands-on AWS labs</h2>
+        <p class="sub">Before designing GoGreen, I built each of its building blocks by hand in the AWS Academy Cloud Foundations labs for the same course, from September to October 2022.</p>
+        <div class="labs-list">
+          <div><b>Lab 2 · Build a VPC and launch a web server</b><span>VPC, public and private subnets across two Availability Zones, route tables, NAT gateway, security groups</span></div>
+          <div><b>Lab 3 · Introduction to Amazon EC2</b><span>Launch, monitor, resize and protect EC2 instances; status checks, EC2 limits, termination protection</span></div>
+          <div><b>Lab 4 · Working with EBS</b><span>Create and attach an EBS volume, mount an ext3 file system over SSH, snapshot and restore it</span></div>
+          <div><b>Lab 5 · Build a database server</b><span>DB security group and subnet group, Multi-AZ Amazon RDS for MySQL, connect a web app to it</span></div>
+          <div><b>Lab 6 · Scale and load balance</b><span>AMI from a web server, Application Load Balancer and target group, launch configuration, Auto Scaling group</span></div>
+          <div><b>Lab 6 · Test auto scaling</b><span>CloudWatch alarms driving the Auto Scaling policy to add instances under load</span></div>
+        </div>
+        <div class="lab-gallery">
+          <figure><a href="assets/aws-labs/lab2-subnets.png" target="_blank" rel="noopener"><img src="assets/aws-labs/lab2-subnets.png" alt="Lab 2: the VPC's public and private subnets, all available" loading="lazy"></a><figcaption><b>Subnets across two Availability Zones</b>Lab 2: the VPC's public and private subnets, all available</figcaption></figure>
+          <figure><a href="assets/aws-labs/lab3-status-checks.png" target="_blank" rel="noopener"><img src="assets/aws-labs/lab3-status-checks.png" alt="Lab 3: system and instance reachability checks passed" loading="lazy" style="object-position:bottom left"></a><figcaption><b>EC2 health checks</b>Lab 3: system and instance reachability checks passed</figcaption></figure>
+          <figure><a href="assets/aws-labs/lab3-termination-protection.png" target="_blank" rel="noopener"><img src="assets/aws-labs/lab3-termination-protection.png" alt="Lab 3: the console blocking termination of a protected instance" loading="lazy"></a><figcaption><b>Termination protection</b>Lab 3: the console blocking termination of a protected instance</figcaption></figure>
+          <figure><a href="assets/aws-labs/lab4-ebs-filesystem.png" target="_blank" rel="noopener"><img src="assets/aws-labs/lab4-ebs-filesystem.png" alt="Lab 4: SSH session on the instance before mounting the new volume" loading="lazy"></a><figcaption><b>EBS on Amazon Linux</b>Lab 4: SSH session on the instance before mounting the new volume</figcaption></figure>
+          <figure><a href="assets/aws-labs/lab5-rds-mysql.png" target="_blank" rel="noopener"><img src="assets/aws-labs/lab5-rds-mysql.png" alt="Lab 5: a MySQL Community database on db.t3.micro in us-east-1b" loading="lazy"></a><figcaption><b>Amazon RDS for MySQL</b>Lab 5: the db.t3.micro MySQL database, being modified to Multi-AZ</figcaption></figure>
+          <figure><a href="assets/aws-labs/lab6-auto-scaling.png" target="_blank" rel="noopener"><img src="assets/aws-labs/lab6-auto-scaling.png" alt="Lab 6: two Lab Instances launched by the Auto Scaling group" loading="lazy"></a><figcaption><b>Auto Scaling in action</b>Lab 6: two Lab Instances launched by the Auto Scaling group</figcaption></figure>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-top:14px">Screenshots are cropped to the AWS console. Account details and resource IDs are blurred.</p>
+      </div>
+    </section>
+
+    <section class="contact">
       <div class="wrap">
         <h2>More of my work</h2>
         <p class="sub" style="margin-left:auto;margin-right:auto">See my data pipeline project, database designs and certifications.</p>
