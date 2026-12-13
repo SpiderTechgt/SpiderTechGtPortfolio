@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SQL foundations · Anthony Laymond Jr.</title>
+  <meta name="description" content="Oracle SQL and PL/SQL coursework on an IT asset management database: joins, subqueries, constraints, triggers and denormalization.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+  <meta property="og:image" content="https://spidertechgt.github.io/SpiderTechGtPortfolio/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f6f7f9;
+      --text: #15171a;
+      --muted: #5d6470;
+      --line: #e5e7eb;
+      --accent: #1f4fd1;
+      --accent-soft: #eaf0ff;
+      --radius: 14px;
+      --max: 1040px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Inter, system-ui, -apple-system, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header.nav {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: saturate(180%) blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 650; }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 40px; height: 40px; }
+    .nav ul { list-style: none; display: flex; gap: 18px; margin: 0; padding: 0; font-size: 14px; }
+    .brand { white-space: nowrap; margin-right: 24px; }
+    @media (max-width: 1100px) { .nav ul { display: none; } }
+    .nav ul a { color: var(--muted); }
+    .nav ul a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero { padding: 96px 0 72px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr 300px; gap: 40px; align-items: center; }
+    .hero-logo { width: 300px; height: 300px; }
+    .eyebrow { color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 14px; }
+    .hero h1 { max-width: 680px; font-size: clamp(36px, 5.5vw, 56px); line-height: 1.1; margin: 0 0 18px; letter-spacing: -0.02em; }
+    .hero p.lead { font-size: clamp(18px, 2.2vw, 21px); color: var(--muted); max-width: 680px; margin: 0 0 32px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 20px; border-radius: 10px; font-weight: 600; font-size: 15px;
+      border: 1px solid var(--line); color: var(--text); background: #fff;
+    }
+    .btn:hover { text-decoration: none; border-color: #cfd4dc; }
+    .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn.primary:hover { background: #1a43b3; }
+    .btn svg { width: 18px; height: 18px; }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    section.soft { background: var(--bg-soft); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    h2 { font-size: 30px; letter-spacing: -0.01em; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 36px; max-width: 640px; }
+
+    .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+    .card .icon {
+      width: 40px; height: 40px; border-radius: 10px; background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center; margin-bottom: 14px;
+    }
+    .card .icon svg { width: 22px; height: 22px; }
+    .card h3 { font-size: 17px; margin: 0 0 6px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* Project */
+    .project { display: grid; grid-template-columns: 1.1fr 1fr; gap: 36px; align-items: center; }
+    .project img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); background: #fff; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 24px; padding: 0; list-style: none; }
+    .tags li { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .project ul.points { padding-left: 18px; color: var(--muted); margin: 0; }
+    .project ul.points li { margin-bottom: 6px; }
+
+    /* Database & systems design */
+    .design-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); }
+    .design-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; color: var(--text); transition: border-color .15s, transform .15s; }
+    .design-card:hover { text-decoration: none; border-color: #c3c9d3; transform: translateY(-2px); }
+    .design-thumb { height: 260px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .design-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .design-body { padding: 18px 22px 20px; }
+    .design-kind { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+    .design-body h3 { margin: 6px 0 6px; font-size: 18px; }
+    .design-body p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+    .design-open { font-size: 14px; font-weight: 600; color: var(--accent); }
+
+    /* Certifications */
+    .certs { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+    .cert { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff; }
+    .cert .code { font-weight: 700; font-size: 18px; }
+    .cert .name { color: var(--muted); font-size: 14px; }
+
+    .cert-fabric {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(100deg, #c4e5df 0%, #a6efcf 100%);
+      border-color: #8fd9c0;
+    }
+    .cert-fabric .name { color: #22524a; }
+    .cert-logo { width: 56px; height: 56px; padding: 6px; flex: none; object-fit: contain; margin: -6px 0; }
+
+    .cert-itil {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(100deg, #f1ebff 0%, #e2d5fb 100%);
+      border-color: #c9b4f3;
+    }
+    .cert-itil .name { color: #4d3a80; }
+    .cert-logo.badge { padding: 0; }
+
+    .cert-pp {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(100deg, #e4f4ee 0%, #c9ead9 100%);
+      border-color: #9fd3b8;
+    }
+    .cert-pp .name { color: #1f5740; }
+
+    .cert-ab {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(100deg, #fff0ea 0%, #fddbe3 100%);
+      border-color: #f6b9c4;
+    }
+    .cert-ab .name { color: #7a2a3c; }
+
+    /* About */
+    .about { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    .about p { margin: 0 0 14px; }
+    .facts { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+    .facts li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+    .facts span:first-child { color: var(--muted); }
+    .facts span:last-child { text-align: right; font-weight: 550; }
+
+    /* Outside of work */
+    .life { display: grid; grid-template-columns: 300px 1fr; gap: 48px; align-items: center; }
+    .life img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); }
+    .life p { color: var(--muted); max-width: 560px; margin: 0 0 14px; }
+
+    /* Contact */
+    .contact { text-align: center; }
+    .contact .actions { justify-content: center; }
+
+    footer { padding: 28px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+
+    /* Crawling spiders */
+    #spiders { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
+    #spiders img { position: absolute; left: 0; top: 0; width: 34px; height: 34px; will-change: transform; }
+    #spider-toggle {
+      position: fixed; right: 18px; bottom: 18px; z-index: 30;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 12px; border-radius: 999px; font: 600 13px/1 inherit; font-family: inherit;
+      color: var(--muted); background: rgba(255,255,255,0.92); border: 1px solid var(--line); cursor: pointer;
+    }
+    #spider-toggle:hover { color: var(--text); border-color: #cfd4dc; }
+    #spider-toggle img { width: 18px; height: 18px; }
+    @media (prefers-reduced-motion: reduce) { #spiders, #spider-toggle { display: none; } }
+
+    @media (max-width: 760px) {
+      .nav ul { display: none; }
+      .hero { padding: 64px 0 48px; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-logo { display: none; }
+      section { padding: 56px 0; }
+      .project, .about, .life, .design-grid { grid-template-columns: 1fr; }
+      .life img { max-width: 320px; }
+    }
+
+    /* Gothic headings */
+    h1, h2, .brand { font-family: "Pirata One", serif; font-weight: 400; letter-spacing: 0.01em; }
+    .hero h1 { font-size: clamp(46px, 6.6vw, 76px); line-height: 1.02; }
+    h2 { font-size: 44px; }
+    .brand { font-size: 28px; }
+
+    /* Case study page */
+    .cs-hero { padding: 72px 0 40px; }
+    .cs-back { font-size: 14px; font-weight: 600; }
+    .cs-hero h1 { font-size: clamp(40px, 5.6vw, 64px); line-height: 1.05; margin: 14px 0 16px; }
+    .cs-meta { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 8px; }
+    .cs-meta li { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .cs-figure { margin: 0; }
+    .cs-figure a { display: block; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; padding: 16px; }
+    .cs-figure img { width: 100%; display: block; }
+    .cs-figure figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+    .cs-block { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .cs-block p, .cs-block li { color: var(--muted); }
+    .cs-block ul { padding-left: 18px; margin: 0 0 14px; }
+    .cs-services { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 8px; }
+    .cs-services div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+    .cs-services b { display: block; font-size: 15px; }
+    .cs-services span { font-size: 14px; color: var(--muted); }
+    @media (max-width: 760px) { .cs-block { grid-template-columns: 1fr; } }
+
+    /* ===== Modern refresh ===== */
+    h2, h3 { font-family: "Inter Tight", "Inter Display", Inter, system-ui, sans-serif; }
+    h2 { font-weight: 800 !important; font-size: clamp(30px, 3.4vw, 40px) !important; letter-spacing: -0.025em !important; }
+    h3 { font-weight: 700; letter-spacing: -0.01em; }
+    .card, .cert, .design-card, .cs-figure a, .cs-services div, .cs-stat div { border-radius: 16px; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 4px 16px rgba(16,24,40,0.04); }
+    .cs-role div { border-radius: 16px; }
+    .btn { border-radius: 999px; transition: transform .15s ease, background .15s ease, border-color .15s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { box-shadow: 0 6px 16px rgba(31,79,209,0.25); }
+    header.nav { background: rgba(255,255,255,0.72); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); }
+    @media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } }
+    .labs-list { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:8px 0 36px; }
+    .labs-list div { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; }
+    .labs-list b { display:block; font-size:15px; margin-bottom:4px; }
+    .labs-list span { color:var(--muted); font-size:14.5px; }
+    .lab-gallery { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .lab-gallery figure { margin:0; background:#fff; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+    .lab-gallery img { display:block; width:100%; height:220px; object-fit:cover; object-position:top left; border-bottom:1px solid var(--line); }
+    .lab-gallery figcaption { padding:12px 14px; font-size:14px; color:var(--muted); }
+    .lab-gallery figcaption b { color:var(--ink, #111); display:block; font-size:14.5px; }
+    @media (max-width: 900px) { .labs-list, .lab-gallery { grid-template-columns:1fr 1fr; } }
+    @media (max-width: 560px) { .labs-list, .lab-gallery { grid-template-columns:1fr; } }
+    .code { background:#0f172a; color:#e2e8f0; border-radius:var(--radius); padding:16px 18px; overflow-x:auto; font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; margin:0 0 14px; white-space:pre; }
+    .code .k { color:#93c5fd; } .code .s { color:#fca5a5; } .code .c { color:#94a3b8; font-style:italic; }
+    .shot { margin:0 0 16px; background:#fff; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+    .shot img { display:block; width:100%; height:auto; }
+    .shot figcaption { padding:10px 14px; font-size:14px; color:var(--muted); border-top:1px solid var(--line); }
+    .cs-block > div { min-width:0; }
+    .counts { border-collapse:collapse; margin:6px 0 16px; font-size:15px; }
+    .counts td, .counts th { border-bottom:1px solid var(--line); padding:6px 14px 6px 0; text-align:left; }
+    .counts td:last-child, .counts th:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+    .skill-row { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:8px; }
+    .skill-row div { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; }
+    .skill-row b { display:block; font-size:15px; } .skill-row span { color:var(--muted); font-size:14px; }
+    @media (max-width: 900px) { .skill-row { grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="index.html#top"><img src="assets/logo.png" alt="Spider Tech logo"> Anthony Laymond Jr.</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="index.html#work">What I build</a></li>
+          <li><a href="index.html#projects">Projects</a></li>
+          <li><a href="index.html#design">Database design</a></li>
+          <li><a href="index.html#certifications">Certifications</a></li>
+          <li><a href="index.html#about">About</a></li>
+          <li><a href="index.html#life">Outside work</a></li>
+          <li><a href="index.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap cs-hero">
+      <a class="cs-back" href="index.html#design">&larr; Back to database design</a>
+      <h1>SQL foundations: an IT asset management database</h1>
+      <p class="lead" style="font-size:19px;color:var(--muted);max-width:760px;margin:0 0 20px">A semester of Oracle SQL and PL/SQL against an IT asset management database of employees, departments, hardware and software assets, and who each asset is assigned to. Coursework at the University of Houston, fall 2022.</p>
+      <ul class="cs-meta"><li>Oracle SQL</li><li>PL/SQL</li><li>Joins</li><li>Subqueries</li><li>Constraints</li><li>Triggers</li><li>Denormalization</li></ul>
+    </div>
+
+    <section class="soft" style="padding-top:48px">
+      <div class="wrap">
+        <h2>What this covers</h2>
+        <p class="sub">The progression from reading data, to protecting it, to automating it, to designing it for reporting.</p>
+        <div class="skill-row">
+          <div><b>Joins</b><span>Inner, left, right and full, and why their row counts differ</span></div>
+          <div><b>Querying</b><span>Subqueries, aggregates, correlated subqueries, UNION, date logic</span></div>
+          <div><b>Constraints</b><span>Defaults, unique and check rules that keep bad data out</span></div>
+          <div><b>Triggers</b><span>Auto-generated keys and a full insert/update/delete audit log</span></div>
+          <div><b>Design</b><span>Normalized vs. denormalized tables for faster reporting</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap cs-block">
+        <div>
+          <h2>Joins, proven by the counts</h2>
+          <p>Before trusting a join, I check its row count. One UNION query compares every join type between employees and their asset assignments:</p>
+          <table class="counts"><tr><th>Query</th><th>Rows</th></tr>
+            <tr><td>Employees</td><td>303</td></tr><tr><td>Assignments</td><td>410</td></tr>
+            <tr><td>Inner join</td><td>410</td></tr><tr><td>Left join</td><td>483</td></tr>
+            <tr><td>Right join</td><td>410</td></tr><tr><td>Full join</td><td>483</td></tr></table>
+          <p>The left and full joins add 73 rows for employees with no assets assigned. The right join matches the inner join because every assignment belongs to an employee. I ran the same check on inventory vs. assignments, where the left join surfaces 154 inventory items that were never assigned.</p>
+          <pre class="code"><span class="k">select</span> <span class="s">&#x27;Q&#x27;</span> <span class="k">as</span> my_table, <span class="k">count</span>(*) <span class="k">from</span> employee
+<span class="k">union</span>
+<span class="k">select</span> <span class="s">&#x27;R&#x27;</span> <span class="k">as</span> my_table, <span class="k">count</span>(*) <span class="k">from</span> employee_ci
+<span class="k">union</span>
+<span class="k">select</span> <span class="s">&#x27;Q join R&#x27;</span> <span class="k">as</span> my_table, <span class="k">count</span>(*)
+<span class="k">from</span> employee q <span class="k">join</span> employee_ci r <span class="k">on</span> q.emp_id = r.emp_id
+<span class="k">union</span>
+<span class="k">select</span> <span class="s">&#x27;Q left join R&#x27;</span> <span class="k">as</span> my_table, <span class="k">count</span>(*)
+<span class="k">from</span> employee q <span class="k">left</span> <span class="k">join</span> employee_ci r <span class="k">on</span> q.emp_id = r.emp_id
+<span class="c">-- ...plus right join and full join</span></pre>
+        </div>
+        <div>
+          <figure class="shot"><a href="assets/sql/joins-employees.png" target="_blank" rel="noopener"><img src="assets/sql/joins-employees.png" alt="Employees vs. assignments: every join type in one query" loading="lazy"></a><figcaption>Employees vs. assignments: every join type in one query</figcaption></figure>
+          <figure class="shot"><a href="assets/sql/joins-inventory.png" target="_blank" rel="noopener"><img src="assets/sql/joins-inventory.png" alt="Inventory vs. assignments: the left join keeps unassigned items" loading="lazy"></a><figcaption>Inventory vs. assignments: the left join keeps unassigned items</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="soft">
+      <div class="wrap cs-block">
+        <div>
+          <h2>Querying: answering inventory questions</h2>
+          <p>Questions like "how many spare Dell and Lenovo laptops do we have right now?" need more than a simple select. This query uses a correlated subquery to read only each asset's most recent inventory snapshot, then totals by manufacturer.</p>
+          <pre class="code"><span class="k">select</span> <span class="k">upper</span>(ad.asset_make), <span class="k">sum</span>(num_available)
+<span class="k">from</span> asset_desc ad <span class="k">join</span> it_asset_inv_summary iais
+  <span class="k">on</span> ad.asset_desc_id = iais.asset_desc_id
+<span class="k">where</span> (<span class="k">upper</span>(ad.asset_make) <span class="k">like</span> <span class="s">&#x27;%DELL%&#x27;</span> <span class="k">or</span> ad.asset_make <span class="k">like</span> <span class="s">&#x27;%Lenovo%&#x27;</span>)
+  <span class="k">and</span> ad.asset_type_id = 2
+  <span class="k">and</span> iais.inv_summary_date &gt;= (<span class="k">select</span> <span class="k">max</span>(inv_summary_date)
+                                <span class="k">from</span> it_asset_inv_summary sum2
+                                <span class="k">where</span> sum2.asset_desc_id = ad.asset_desc_id)
+<span class="k">group by</span> <span class="k">upper</span>(ad.asset_make);</pre>
+          <p>Other queries in the set filtered assets that were disposed of or in repair, found spare laptops that weren't assigned to anyone, and pulled assignments made in April of any year with <code>to_char(date_assigned, 'MMDD')</code>.</p>
+        </div>
+        <div>
+          <figure class="shot"><a href="assets/sql/correlated-subquery.png" target="_blank" rel="noopener"><img src="assets/sql/correlated-subquery.png" alt="Spare laptops by manufacturer from the latest snapshot: Dell 64, Lenovo 12" loading="lazy"></a><figcaption>Spare laptops by manufacturer from the latest snapshot: Dell 64, Lenovo 12</figcaption></figure>
+          <figure class="shot"><a href="assets/sql/date-filter.png" target="_blank" rel="noopener"><img src="assets/sql/date-filter.png" alt="Assets assigned in April of any year" loading="lazy"></a><figcaption>Assets assigned in April of any year</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap cs-block">
+        <div>
+          <h2>Constraints: keeping data clean at the source</h2>
+          <p>Rules in the database itself, so every app and every user gets the same protection.</p>
+          <pre class="code"><span class="c">-- New employee actions are time-stamped automatically</span>
+<span class="k">alter</span> <span class="k">table</span> employee <span class="k">modify</span> action_date <span class="k">default</span> sysdate;
+
+<span class="c">-- Department names must be unique</span>
+<span class="k">alter</span> <span class="k">table</span> department
+  <span class="k">add</span> <span class="k">constraint</span> dept_name_constraint <span class="k">unique</span> (dept_name);
+
+<span class="c">-- Employee emails must use the company domain</span>
+<span class="k">alter</span> <span class="k">table</span> employee
+  <span class="k">add</span> <span class="k">constraint</span> check_email_constraint <span class="k">check</span> (co_email <span class="k">like</span> <span class="s">&#x27;%abcco.com%&#x27;</span>);</pre>
+        </div>
+        <div>
+          <figure class="shot"><a href="assets/sql/default-timestamp.png" target="_blank" rel="noopener"><img src="assets/sql/default-timestamp.png" alt="The default is set on the employee table" loading="lazy"></a><figcaption>The default is set on the employee table</figcaption></figure>
+          <figure class="shot"><a href="assets/sql/default-timestamp-result.png" target="_blank" rel="noopener"><img src="assets/sql/default-timestamp-result.png" alt="A new employee record gets the current date automatically (last row). Sample SSN and phone fields are blurred." loading="lazy"></a><figcaption>A new employee record gets the current date automatically (last row). Sample SSN and phone fields are blurred.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="soft">
+      <div class="wrap cs-block">
+        <div>
+          <h2>Triggers: automation and an audit trail</h2>
+          <p><b>Auto-generated keys.</b> When a new asset description arrives without an ID, a trigger pulls the next value from a sequence.</p>
+          <pre class="code"><span class="k">create</span> <span class="k">or</span> replace <span class="k">trigger</span> asset_desc_before_insert
+<span class="k">before</span> <span class="k">insert</span> <span class="k">on</span> asset_desc
+<span class="k">for each row</span>
+<span class="k">when</span> (new.asset_desc_id <span class="k">is</span> <span class="k">null</span>)
+<span class="k">begin</span>
+  <span class="k">select</span> asset_desc_id_seq.nextval
+  <span class="k">into</span> :new.asset_desc_id
+  <span class="k">from</span> dual;
+<span class="k">end</span>;</pre>
+          <p><b>Audit logging.</b> A second trigger on the inventory table detects whether a row was inserted, updated or deleted, and writes the record, the action and a timestamp to an audit table. Deleting a test asset leaves a permanent "DELETED" entry behind.</p>
+        </div>
+        <div>
+          <figure class="shot"><a href="assets/sql/trigger-auto-id.png" target="_blank" rel="noopener"><img src="assets/sql/trigger-auto-id.png" alt="Inserted with a null ID; the trigger assigned 24" loading="lazy"></a><figcaption>Inserted with a null ID; the trigger assigned 24</figcaption></figure>
+          <figure class="shot"><a href="assets/sql/audit-trigger.png" target="_blank" rel="noopener"><img src="assets/sql/audit-trigger.png" alt="The audit trigger, compiled" loading="lazy"></a><figcaption>The audit trigger, compiled</figcaption></figure>
+          <figure class="shot"><a href="assets/sql/audit-log-result.png" target="_blank" rel="noopener"><img src="assets/sql/audit-log-result.png" alt="The audit table recording the deleted asset" loading="lazy"></a><figcaption>The audit table recording the deleted asset</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap cs-block">
+        <div>
+          <h2>Design: normalized vs. denormalized</h2>
+          <p>Reporting queries on a normalized database need several joins. I built a denormalized ASSET_INVENTORY table (458 rows) that flattens those tables into one, checked its indexes, then ran the same business question against both versions.</p>
+          <p>Both return identical results, which confirms the flattened table is accurate. It's the same idea behind the semantic models I build in Power BI and Fabric today.</p>
+        </div>
+        <div>
+          <figure class="shot"><a href="assets/sql/denormalized-table.png" target="_blank" rel="noopener"><img src="assets/sql/denormalized-table.png" alt="The denormalized table: 458 rows" loading="lazy"></a><figcaption>The denormalized table: 458 rows</figcaption></figure>
+          <figure class="shot"><a href="assets/sql/normalized-query.png" target="_blank" rel="noopener"><img src="assets/sql/normalized-query.png" alt="Against the normalized tables" loading="lazy"></a><figcaption>Against the normalized tables</figcaption></figure>
+          <figure class="shot"><a href="assets/sql/denormalized-query.png" target="_blank" rel="noopener"><img src="assets/sql/denormalized-query.png" alt="Against the denormalized table: same result" loading="lazy"></a><figcaption>Against the denormalized table: same result</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="soft contact">
+      <div class="wrap">
+        <h2>More of my work</h2>
+        <p class="sub" style="margin-left:auto;margin-right:auto">Screenshots are from my own Oracle SQL Developer sessions. Another user's schema name and sample personal fields are blurred.</p>
+        <div class="actions"><a class="btn primary" href="index.html#design">Back to database design</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© <span id="year">2026</span> Anthony Laymond Jr. · Spider Tech</span>
+      <span>Built with plain HTML &amp; CSS · Hosted on GitHub Pages</span>
+    </div>
+  </footer>
+
+
+  <div id="spiders" aria-hidden="true"></div>
+  <button id="spider-toggle" type="button" aria-pressed="true"><img src="assets/logo.png" alt=""> <span>Spiders on</span></button>
+
+  <script>
+  (() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const layer = document.getElementById("spiders");
+    const toggle = document.getElementById("spider-toggle");
+    const COUNT = 3, SIZE = 34, SPEED = 55, FLEE_RADIUS = 140;
+    let mouse = { x: -9999, y: -9999 };
+    addEventListener("pointermove", e => { mouse = { x: e.clientX, y: e.clientY }; }, { passive: true });
+
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const W = () => innerWidth, H = () => innerHeight;
+
+    function newTarget(s) {
+      s.tx = rand(SIZE, W() - SIZE);
+      s.ty = rand(SIZE, H() - SIZE);
+    }
+
+    const spiders = Array.from({ length: COUNT }, (_, i) => {
+      const el = document.createElement("img");
+      el.src = "assets/logo.png";
+      el.alt = "";
+      layer.appendChild(el);
+      // Start just off a random screen edge so they crawl in.
+      const edge = i % 4;
+      const s = {
+        el,
+        x: edge === 1 ? W() + SIZE : edge === 3 ? -SIZE : rand(0, W()),
+        y: edge === 0 ? -SIZE : edge === 2 ? H() + SIZE : rand(0, H()),
+        angle: 0, pause: rand(0.5, 2.5), gait: rand(0, 6), tx: 0, ty: 0,
+      };
+      newTarget(s);
+      return s;
+    });
+
+    let last = performance.now(), running = true;
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      for (const s of spiders) {
+        const mdx = s.x - mouse.x, mdy = s.y - mouse.y;
+        const mdist = Math.hypot(mdx, mdy);
+        let speed = SPEED;
+        if (mdist < FLEE_RADIUS) {
+          // Scurry away from the cursor.
+          s.tx = s.x + (mdx / (mdist || 1)) * 220;
+          s.ty = s.y + (mdy / (mdist || 1)) * 220;
+          s.pause = 0;
+          speed = SPEED * 3.2;
+        } else if (s.pause > 0) {
+          s.pause -= dt;
+          s.el.style.transform = `translate(${s.x - SIZE / 2}px, ${s.y - SIZE / 2}px) rotate(${s.angle}rad)`;
+          continue;
+        }
+        const dx = s.tx - s.x, dy = s.ty - s.y, dist = Math.hypot(dx, dy);
+        if (dist < 6) {
+          newTarget(s);
+          if (Math.random() < 0.55) s.pause = rand(0.6, 3);
+          continue;
+        }
+        // Turn gradually toward the target; the logo's head points up, hence +90°.
+        const want = Math.atan2(dy, dx) + Math.PI / 2;
+        let diff = ((want - s.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        s.angle += diff * Math.min(1, dt * 6);
+        const heading = s.angle - Math.PI / 2;
+        s.x += Math.cos(heading) * speed * dt;
+        s.y += Math.sin(heading) * speed * dt;
+        s.x = Math.max(-SIZE, Math.min(W() + SIZE, s.x));
+        s.y = Math.max(-SIZE, Math.min(H() + SIZE, s.y));
+        if (s.x <= -SIZE || s.x >= W() + SIZE || s.y <= -SIZE || s.y >= H() + SIZE) newTarget(s);
+        // A small side-to-side wobble reads as walking.
+        s.gait += dt * speed * 0.35;
+        const wobble = Math.sin(s.gait) * 0.12;
+        s.el.style.transform = `translate(${s.x - SIZE / 2}px, ${s.y - SIZE / 2}px) rotate(${s.angle + wobble}rad)`;
+      }
+      if (running) requestAnimationFrame(frame);
+    }
+
+    function setRunning(on) {
+      running = on;
+      layer.style.display = on ? "" : "none";
+      toggle.setAttribute("aria-pressed", String(on));
+      toggle.querySelector("span").textContent = on ? "Spiders on" : "Spiders off";
+      try { localStorage.setItem("spiders", on ? "on" : "off"); } catch (e) {}
+      if (on) { last = performance.now(); requestAnimationFrame(frame); }
+    }
+    toggle.addEventListener("click", () => setRunning(!running));
+    let saved = "on";
+    try { saved = localStorage.getItem("spiders") || "on"; } catch (e) {}
+    setRunning(saved !== "off");
+  })();
+  </script>
+  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
