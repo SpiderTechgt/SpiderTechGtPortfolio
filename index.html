@@ -96,6 +96,14 @@
     .cert .code { font-weight: 700; font-size: 18px; }
     .cert .name { color: var(--muted); font-size: 14px; }
 
+    .cert-fabric {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(100deg, #c4e5df 0%, #a6efcf 100%);
+      border-color: #8fd9c0;
+    }
+    .cert-fabric .name { color: #22524a; }
+    .cert-logo { width: 44px; height: 44px; flex: none; }
+
     /* About */
     .about { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
     .about p { margin: 0 0 14px; }
@@ -229,7 +237,7 @@
         <h2>Certifications</h2>
         <p class="sub">Microsoft data, platform and AI credentials.</p>
         <div class="certs">
-          <div class="cert"><div class="code">DP-600</div><div class="name">Fabric Analytics Engineer Associate</div></div>
+          <div class="cert cert-fabric"><img class="cert-logo" src="assets/fabric.png" alt="Microsoft Fabric logo"><div><div class="code">DP-600</div><div class="name">Fabric Analytics Engineer Associate</div></div></div>
           <div class="cert"><div class="code">PL-900</div><div class="name">Power Platform Fundamentals</div></div>
           <div class="cert"><div class="code">AB-730</div><div class="name">AI Business Professional</div></div>
           <div class="cert"><div class="code">AB-731</div><div class="name">AI Transformation Leader</div></div>
