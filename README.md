@@ -1,6 +1,6 @@
-# Spider Tech · Anthony's portfolio
+# Spider Tech · Anthony Laymond Jr.'s portfolio
 
-Personal portfolio site for Anthony, Business Intelligence Developer (Microsoft Fabric, Power BI, Power Platform), Houston, TX.
+Personal portfolio site for Anthony Laymond Jr., Business Intelligence Developer (Microsoft Fabric, Power BI, Power Platform), Houston, TX.
 
 **Live site:** https://spidertechgt.github.io/SpiderTechGtPortfolio/
 
