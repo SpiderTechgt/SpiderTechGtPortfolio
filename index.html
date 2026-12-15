@@ -243,6 +243,11 @@
     .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
     .reveal.in { opacity: 1; transform: none; }
     @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } .card:hover, .cert:hover, .design-card:hover, .btn:hover { transform: none; } }
+    .sql-card { display:block; min-width:0; }
+    .sql-code { margin:0; background:#0f172a; color:#e2e8f0; border-radius:16px; padding:22px 24px; overflow-x:auto; font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; box-shadow:0 2px 4px rgba(16,24,40,0.04),0 18px 40px rgba(16,24,40,0.08); }
+    .sql-code .k { color:#93c5fd; } .sql-code .c { color:#94a3b8; font-style:italic; }
+    .project > div { min-width:0; }
+    @media (max-width: 560px) { .sql-code { font-size:11px; padding:18px 16px; } }
   </style>
 </head>
 <body>
@@ -255,6 +260,7 @@
           <li><a href="#work">What I build</a></li>
           <li><a href="#projects">Projects</a></li>
           <li><a href="#design">Database design</a></li>
+          <li><a href="#sql">SQL</a></li>
           <li><a href="#certifications">Certifications</a></li>
           <li><a href="#about">About</a></li>
           <li><a href="#life">Outside work</a></li>
@@ -390,7 +396,7 @@
 
     <section class="soft" id="design">
       <div class="wrap">
-        <h2>Database &amp; systems design</h2>
+        <h2>Database design &amp; SQL</h2>
         <p class="sub">Where it started: entity-relationship and data flow modeling from my Computer Information Systems coursework at the University of Houston. The same thinking goes into every semantic model I build today.</p>
         <div class="design-grid">
           <a class="design-card" href="assets/coursework/ERDInno.png" target="_blank" rel="noopener">
@@ -430,7 +436,38 @@
             </div>
           </a>
         </div>
-        <div class="actions" style="margin-top:28px"><a class="btn primary" href="sql.html">See my SQL work &rarr;</a></div>
+      </div>
+      <div class="wrap project" id="sql" style="margin-top:80px">
+        <div>
+          <h2>SQL &amp; PL/SQL</h2>
+          <p class="sub" style="margin-bottom:0">The SQL foundation under my BI work, built through my Computer Information Systems coursework at the University of Houston: querying, protecting, automating and modeling data in Oracle.</p>
+          <ul class="tags">
+            <li>Joins</li><li>Subqueries</li><li>Constraints</li><li>Triggers</li><li>Stored procedures</li><li>Views</li>
+          </ul>
+          <ul class="points">
+            <li>Join comparisons that prove row counts before results are trusted</li>
+            <li>Triggers for auto-generated keys and a full insert, update and delete audit log</li>
+            <li>Stored procedures, functions and secure views on an accounts-payable database</li>
+            <li>A denormalized reporting table that returns the same answers as the normalized model</li>
+          </ul>
+          <div class="actions" style="margin-top:24px">
+            <a class="btn primary" href="sql.html">See my SQL work</a>
+          </div>
+        </div>
+        <a href="sql.html" class="sql-card" aria-label="See my SQL work"><pre class="sql-code"><span class="c">-- Spare laptops by maker, latest snapshot only</span>
+<span class="k">select</span> <span class="k">upper</span>(ad.asset_make), <span class="k">sum</span>(num_available)
+<span class="k">from</span> asset_desc ad
+<span class="k">join</span> it_asset_inv_summary iais
+  <span class="k">on</span> ad.asset_desc_id = iais.asset_desc_id
+<span class="k">where</span> ad.asset_type_id = 2
+  <span class="k">and</span> iais.inv_summary_date &gt;= (
+    <span class="k">select</span> <span class="k">max</span>(inv_summary_date)
+    <span class="k">from</span> it_asset_inv_summary s2
+    <span class="k">where</span> s2.asset_desc_id = ad.asset_desc_id)
+<span class="k">group by</span> <span class="k">upper</span>(ad.asset_make);
+
+<span class="c">-- DELL    64</span>
+<span class="c">-- LENOVO  12</span></pre></a>
       </div>
     </section>
 
